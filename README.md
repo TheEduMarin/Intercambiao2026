@@ -111,17 +111,27 @@ dice a Express si creerle a esa cabecera.
 
 | Dónde desplegás | Valor | Si te equivocás |
 | --- | --- | --- |
-| Render, Railway, Fly, Koyeb, o detrás de Nginx | `1` | Sin ponerlo, **todos los usuarios cuentan como una sola IP**: los primeros agotan los límites y el resto recibe `429` |
+| Render, Railway, Fly, Koyeb, o detrás de Nginx | `loopback, linklocal, uniquelocal` | Sin ponerlo, **todos los usuarios cuentan como una sola IP**: los primeros agotan los límites y el resto recibe `429` |
 | Node expuesto directo a internet en un VPS | vacío | Poniéndolo, cualquiera falsea `X-Forwarded-For` y evade los límites |
 
 Si te equivocás en el primer sentido, el servidor lo avisa en los logs la primera vez
 que llega una cabecera `X-Forwarded-For` con `TRUST_PROXY` apagado. Y al arrancar
 siempre imprime en qué modo está.
 
-> Cuidado con el tipo de dato: Express interpreta un **string** como lista de IPs, no
-> como número de saltos, así que `TRUST_PROXY=1` tal cual de la variable de entorno
-> no haría nada. `src/config.js` lo convierte a número; `tests/trustproxy.test.mjs`
-> verifica el comportamiento real con dos peticiones y distinta `X-Forwarded-For`.
+**Por qué nombres de rangos y no un número.** `TRUST_PROXY=1` significa "confía en
+un salto". Render mete varias capas con IP privada, así que con `1` el servidor se
+queda con una dirección interna (`10.x`) en vez de la del visitante: el filtro
+geográfico bloquea a todo el mundo y los límites cuentan a todos juntos. Con
+`loopback, linklocal, uniquelocal` se descartan todos los saltos privados y queda
+la primera IP pública, sin importar cuántas capas haya. Tampoco se puede falsear:
+lo que inyecte el visitante en `X-Forwarded-For` queda a la izquierda de su propia
+IP, así que nunca gana.
+
+> Cuidado con el tipo de dato: Express interpreta un **string** como lista de IPs o
+> de rangos con nombre, y un **número** como cantidad de saltos. Una variable de
+> entorno siempre llega como texto, así que `src/config.js` convierte los valores
+> numéricos; `tests/trustproxy.test.mjs` verifica el comportamiento real con
+> peticiones y distintas cadenas de `X-Forwarded-For`.
 
 ## Varios grupos a la vez
 

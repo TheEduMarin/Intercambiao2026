@@ -15,10 +15,14 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      # Render pone un balanceador delante: sin esto, todos los usuarios cuentan
-      # como una sola IP para los límites y el filtro geográfico no ve la IP real.
+      # Render mete varias capas de proxy con IP privada. En vez de acertar el
+      # número de saltos, se confía en los rangos privados: Express descarta los
+      # saltos internos y se queda con la primera IP pública de la cadena. No se
+      # puede falsear, porque lo que inyecte el visitante queda a la izquierda de
+      # su propia IP. Sin esto, todos cuentan como una sola IP y el filtro
+      # geográfico ve una dirección interna (10.x) en vez de la del visitante.
       - key: TRUST_PROXY
-        value: "1"
+        value: "loopback, linklocal, uniquelocal"
       # Lo genera Render: así la clave de firma de las sesiones no pasa por ningún
       # chat, ni por el repo, ni por tu portapapeles.
       - key: JWT_SECRET

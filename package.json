@@ -1,0 +1,22 @@
+{
+  "name": "amigo-secreto",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Amigo secreto: sesiones por usuario, exclusiones y sorteo automático programado",
+  "scripts": {
+    "build": "npm --prefix backend install --omit=dev && npm --prefix frontend install && npm --prefix frontend run build",
+    "start": "node backend/src/server.js",
+    "migrate": "node backend/scripts/migrate.mjs",
+    "update-prefixes": "node scripts/update-prefixes.mjs",
+    "dev": "npm --prefix backend run dev",
+    "test": "node tests/draw.test.mjs && node tests/scheduler.test.mjs && node tests/security.test.mjs && node tests/trustproxy.test.mjs && node tests/geo.test.mjs && node tests/storage.test.mjs && node tests/migrations.test.mjs && node tests/multigroup.test.mjs",
+    "test:ui": "node tests/ui.test.mjs && node tests/ui-multigroup.test.mjs && node tests/ui-schedule.test.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.43.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

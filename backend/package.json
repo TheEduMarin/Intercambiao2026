@@ -1,0 +1,23 @@
+{
+  "name": "amigo-secreto-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "API de amigo secreto: grupos, sesiones por usuario y sorteo aleatorio",
+  "main": "src/server.js",
+  "scripts": {
+    "migrate": "node scripts/migrate.mjs",
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "jose": "^6.3.0",
+    "pg": "^8.23.1"
+  }
+}

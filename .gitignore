@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+
+# Base de datos local: tiene PINs hasheados y el resultado del sorteo
+backend/data/db.json
+backend/data/*.tmp
+backend/data/.dev-jwt-secret
+
+# Secretos de producción (el .env.example sí se versiona)
+.env
+.env.*
+!.env.example

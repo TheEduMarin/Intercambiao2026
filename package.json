@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Amigo secreto: sesiones por usuario, exclusiones y sorteo automático programado",
   "scripts": {
-    "build": "npm --prefix backend install --omit=dev && npm --prefix frontend install && npm --prefix frontend run build",
+    "build": "npm --prefix backend install --omit=dev && npm --prefix frontend install --include=dev && npm --prefix frontend run build",
     "start": "node backend/src/server.js",
     "migrate": "node backend/scripts/migrate.mjs",
     "update-prefixes": "node scripts/update-prefixes.mjs",

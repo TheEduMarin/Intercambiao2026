@@ -328,6 +328,10 @@ origen, así que no hace falta hosting aparte ni disco persistente.
    - la *Direct connection* resuelve solo por IPv6 y Render no tiene salida IPv6;
    - el *Transaction pooler* (6543) rompe el `pg_advisory_lock` de las migraciones,
      que es un lock de sesión.
+> El build instala las `devDependencies` del frontend con `--include=dev` a
+> propósito: Render define `NODE_ENV=production` también durante la compilación,
+> y sin ese flag npm se saltaría Vite y el build fallaría con `vite: not found`.
+
 2. **Servicio.** En Render: *New → Blueprint*, apuntar a este repo. `render.yaml`
    ya trae build (`npm run build`), start (`npm start`), health check y
    `TRUST_PROXY=1`, y hace que Render **genere solo** el `JWT_SECRET`.

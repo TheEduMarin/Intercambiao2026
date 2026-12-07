@@ -30,3 +30,6 @@ services:
       # Se pega a mano en el panel (session pooler de Supabase, puerto 5432).
       - key: DATABASE_URL
         sync: false
+      # El filtro por país viene apagado. Para activarlo: GEOFILTER=on, pero antes
+      # hay que comprobar en /api/health que TRUST_PROXY devuelve la IP real del
+      # visitante; si no, bloquea a todo el mundo.

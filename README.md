@@ -51,7 +51,7 @@ Ver `backend/.env.example`. Las que importan:
 | `DATA_DIR` | `backend/data` | Solo en modo archivo JSON |
 | `CORS_ORIGIN` | `http://localhost:5173` | Orígenes permitidos, separados por coma |
 | `RETENTION_DAYS` | `90` | A los cuántos días se borran solos los grupos |
-| `GEOFILTER` | `on` | Filtro geográfico por rangos de IP |
+| `GEOFILTER` | `off` | Filtro geográfico por rangos de IP; `on` para activarlo |
 | `GEO_ALLOW_EXTRA` | — | IP o CIDR siempre permitidos, separados por coma |
 | `RATE_*`, `MAX_*` | ver `.env.example` | Topes por IP y por grupo |
 
@@ -227,9 +227,16 @@ Dos detalles que conviene tener presentes:
 Si Postgres no se puede abrir, el servidor **no arranca**: es mejor eso que atender
 con una base vacía y hacer creer que se perdió todo.
 
-## Filtro geográfico (solo Bolivia)
+## Filtro geográfico (opcional, apagado por defecto)
 
-El API responde `403` a las IP que no estén en los rangos asignados a Bolivia. Los
+Con `GEOFILTER=on`, el API responde `403` a las IP que no estén en los rangos
+asignados a Bolivia.
+
+**Viene apagado a propósito.** Frena ruido automatizado, pero no es un control de
+acceso —cualquier VPN con salida en Bolivia lo pasa— y en cambio sí deja fuera a
+gente legítima: alguien de viaje, con roaming, o detrás de ciertos CGNAT. Encima
+depende de que `TRUST_PROXY` esté exacto, porque si el servidor no ve la IP real
+bloquea a todo el mundo. Para un grupo de amigos el costo supera al beneficio. Los
 rangos salen de los datos oficiales de los cinco registros regionales de internet:
 
 ```bash

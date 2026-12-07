@@ -60,7 +60,11 @@ app.use(schedulerMiddleware);
 // Verifica la firma del JWT (sin disco ni base) y recién ahí busca al participante.
 app.use(attachSession);
 
-app.get('/api/health', (_req, res) => res.json({ ok: true }));
+// Devuelve también la IP que el servidor atribuye a quien pregunta. Es su propia
+// IP, así que no revela nada ajeno, y permite comprobar de un vistazo si
+// TRUST_PROXY quedó bien: si aquí aparece una dirección interna o la del borde
+// del proveedor, los límites por IP están contando a todos como uno solo.
+app.get('/api/health', (req, res) => res.json({ ok: true, ip: req.ip }));
 app.use('/api', authRouter);
 app.use('/api', groupRouter);
 

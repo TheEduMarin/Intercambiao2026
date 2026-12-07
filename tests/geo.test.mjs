@@ -54,7 +54,7 @@ async function conServidor(env, fn) {
   const port = env.PORT;
   const srv = spawn('node', ['src/server.js'], {
     cwd: BACKEND,
-    env: { ...process.env, DATA_DIR: dir, JWT_SECRET: 'secreto-de-pruebas-con-mas-de-32-caracteres', ...env },
+    env: { ...process.env, DATA_DIR: dir, JWT_SECRET: 'secreto-de-pruebas-con-mas-de-32-caracteres', GEOFILTER: 'on', ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let salida = '';

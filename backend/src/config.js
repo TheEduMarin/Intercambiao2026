@@ -103,7 +103,11 @@ export const config = {
   // Filtro geográfico: los rangos del país salen de src/data/country-prefixes.json
   // (generado con scripts/update-prefixes.mjs a partir de los datos de los RIR).
   geo: {
-    enabled: parseBool(process.env.GEOFILTER, true),
+    // Apagado por defecto: filtrar por país frena ruido automatizado, pero no es
+    // un control de acceso (cualquier VPN lo pasa) y en cambio sí deja fuera a
+    // gente legítima de viaje o detrás de ciertos CGNAT. Se enciende con
+    // GEOFILTER=on cuando se quiera.
+    enabled: parseBool(process.env.GEOFILTER, false),
     // IP o CIDR extra siempre permitidos, separados por coma (un amigo de viaje).
     extra: (process.env.GEO_ALLOW_EXTRA ?? '').split(',').map((v) => v.trim()).filter(Boolean),
     // En producción las IP internas NO pasan: así, si TRUST_PROXY quedó mal, el

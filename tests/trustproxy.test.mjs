@@ -66,7 +66,7 @@ async function ipVista(trustProxy, port, xff) {
   const srv = spawn('node', ['src/server.js'], {
     cwd: BACKEND,
     env: { ...process.env, PORT: String(port), DATA_DIR: dir, JWT_SECRET: 'secreto-de-pruebas-con-mas-de-32-caracteres',
-           TRUST_PROXY: trustProxy, NODE_ENV: 'production', DATABASE_SSL: 'off' },
+           TRUST_PROXY: trustProxy, NODE_ENV: 'production', DATABASE_SSL: 'off', GEOFILTER: 'on' },
     stdio: ['ignore', 'ignore', 'ignore'],
   });
   try {

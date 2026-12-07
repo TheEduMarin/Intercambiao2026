@@ -91,8 +91,13 @@ export const config = {
   // lo correcto es Postgres gestionado.
   database: {
     url: process.env.DATABASE_URL?.trim() ?? '',
-    // 'verify' (normal) | 'no-verify' (proveedor con certificado propio) | 'off'
+    // 'verify' (normal) | 'no-verify' (sin comprobar el certificado) | 'off' (sin TLS)
     ssl: process.env.DATABASE_SSL?.trim() ?? 'verify',
+    // Certificado de la CA del proveedor, en PEM. Hace falta cuando usa su propia
+    // PKI y no una CA pública: Supabase, por ejemplo, firma con "Supabase Root
+    // 2021 CA", que no está en el almacén de confianza de Node. Con esto se puede
+    // verificar de verdad el servidor en vez de apagar la comprobación.
+    caCert: process.env.DATABASE_CA_CERT?.trim() ?? '',
   },
 
   // Filtro geográfico: los rangos del país salen de src/data/country-prefixes.json

@@ -46,7 +46,8 @@ Ver `backend/.env.example`. Las que importan:
 | `TRUST_PROXY` | `false` | `1` si hay un proxy delante (ver abajo). No es un servicio aparte ni cuesta nada |
 | `PORT` | `4000` | Puerto del API |
 | `DATABASE_URL` | — | Postgres. Sin ella se usa el archivo JSON local |
-| `DATABASE_SSL` | `verify` | `no-verify` para proveedores con certificado propio, `off` en local |
+| `DATABASE_SSL` | `verify` | `no-verify` para no comprobar el certificado, `off` para local sin TLS |
+| `DATABASE_CA_CERT` | — | CA del proveedor en PEM. Con Supabase no hace falta: su raíz viene incluida |
 | `DATA_DIR` | `backend/data` | Solo en modo archivo JSON |
 | `CORS_ORIGIN` | `http://localhost:5173` | Orígenes permitidos, separados por coma |
 | `RETENTION_DAYS` | `90` | A los cuántos días se borran solos los grupos |
@@ -196,6 +197,14 @@ tocan la red, solo las escrituras. Una fila por grupo con el grupo completo en
 `JSONB`, y en cada escritura se guardan únicamente los grupos cuyo contenido cambió.
 El esquema lo manejan las migraciones de más arriba.
 
+**TLS con Supabase.** Supabase no usa una CA pública: firma con su propia PKI
+(`Supabase Root 2021 CA`), que no está en el almacén de confianza de Node. Sin
+hacer nada, la conexión fallaría con *self-signed certificate in certificate
+chain*. En vez de apagar la verificación, esa raíz —que es pública— viene en
+`src/data/supabase-ca.pem` y se usa sola cuando el host es de Supabase, así que
+el certificado **se verifica de verdad** sin configurar nada. Si algún día la
+rotan, se reemplaza con `DATABASE_CA_CERT` sin tocar código.
+
 Dos detalles que conviene tener presentes:
 
 - **Supone una sola instancia** del proceso, porque el estado vive en memoria. Los
@@ -322,7 +331,8 @@ origen, así que no hace falta hosting aparte ni disco persistente.
 2. **Servicio.** En Render: *New → Blueprint*, apuntar a este repo. `render.yaml`
    ya trae build (`npm run build`), start (`npm start`), health check y
    `TRUST_PROXY=1`, y hace que Render **genere solo** el `JWT_SECRET`.
-3. **Única variable a mano:** `DATABASE_URL`, con la cadena del paso 1.
+3. **Única variable a mano:** `DATABASE_URL`, con la cadena del paso 1. El TLS
+   funciona sin configurar nada: la CA de Supabase viene en el repo.
 4. Listo. El servidor **aplica las migraciones al arrancar**: en el primer
    despliegue se crea el esquema sin correr nada aparte.
 

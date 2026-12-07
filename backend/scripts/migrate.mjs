@@ -5,10 +5,12 @@
  *   npm run migrate              # aplica lo que falte (primera vez: crea todo)
  *   npm run migrate -- --status  # muestra qué hay aplicado y qué falta
  *   npm run migrate -- --url postgres://…   # sin depender de DATABASE_URL
+ *   npm run migrate -- --ca supabase-ca.crt  # CA propia del proveedor
  *
  * No carga la configuración de la app a propósito: así se puede correr sin
  * JWT_SECRET ni ninguna otra variable de producción.
  */
+import fs from 'node:fs';
 import pg from 'pg';
 import { migrar, estado } from '../src/store/migrate.js';
 import { migraciones } from '../src/store/migrations.js';
@@ -30,7 +32,11 @@ if (!url) {
 }
 
 const sslModo = (valor('ssl') ?? process.env.DATABASE_SSL ?? 'verify').toLowerCase();
-const ssl = sslModo === 'off' ? false : { rejectUnauthorized: sslModo !== 'no-verify' };
+const caRuta = valor('ca');
+const ca = caRuta ? fs.readFileSync(caRuta, 'utf8') : (process.env.DATABASE_CA_CERT?.trim() || undefined);
+const ssl = sslModo === 'off'
+  ? false
+  : { rejectUnauthorized: sslModo !== 'no-verify', ...(ca ? { ca } : {}) };
 
 const pool = new pg.Pool({ connectionString: url, ssl, max: 1, connectionTimeoutMillis: 20000 });
 const destino = (() => {

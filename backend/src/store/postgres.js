@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import pg from 'pg';
 import { config } from '../config.js';
 import { migrar } from './migrate.js';
@@ -27,12 +29,29 @@ let cache = null;
 let persistido = new Map(); // id del grupo -> JSON tal como quedó guardado
 let writeQueue = Promise.resolve();
 
+/**
+ * Supabase firma con su propia PKI, cuya raíz no está en el almacén de confianza
+ * de Node. Sin esto habría que apagar la verificación del certificado; con la CA
+ * incluida en el repo (es pública) se verifica de verdad y sin configurar nada.
+ */
+function caDelProveedor() {
+  if (config.database.caCert) return config.database.caCert;
+  if (!/\.supabase\.(com|co)\b/i.test(config.database.url)) return null;
+  try {
+    return fs.readFileSync(path.join(import.meta.dirname, '..', 'data', 'supabase-ca.pem'), 'utf8');
+  } catch {
+    return null;
+  }
+}
+
 function sslOption() {
   const modo = (config.database.ssl ?? 'verify').toLowerCase();
   if (modo === 'off') return false;
-  // 'no-verify' es para proveedores con certificado propio; lo normal es verificar.
   if (modo === 'no-verify') return { rejectUnauthorized: false };
-  return { rejectUnauthorized: true };
+  // Con la CA del proveedor se verifica contra ella; sin ella, contra el almacén
+  // de confianza de Node (sirve para proveedores con certificado de CA pública).
+  const ca = caDelProveedor();
+  return ca ? { rejectUnauthorized: true, ca } : { rejectUnauthorized: true };
 }
 
 async function load() {

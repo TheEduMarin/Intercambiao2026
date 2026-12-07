@@ -309,11 +309,44 @@ npm run test:ui
 de verdad a que el contador llegue a cero, así que tarda unos dos minutos: comprueba
 que la página se actualiza sola sin recargar.
 
+## Desplegar en Render
+
+Un solo servicio web: el backend sirve el frontend compilado desde el mismo
+origen, así que no hace falta hosting aparte ni disco persistente.
+
+1. **Base de datos.** Crear un proyecto en Supabase y copiar la cadena del
+   **Session pooler (puerto 5432)**, no las otras dos:
+   - la *Direct connection* resuelve solo por IPv6 y Render no tiene salida IPv6;
+   - el *Transaction pooler* (6543) rompe el `pg_advisory_lock` de las migraciones,
+     que es un lock de sesión.
+2. **Servicio.** En Render: *New → Blueprint*, apuntar a este repo. `render.yaml`
+   ya trae build (`npm run build`), start (`npm start`), health check y
+   `TRUST_PROXY=1`, y hace que Render **genere solo** el `JWT_SECRET`.
+3. **Única variable a mano:** `DATABASE_URL`, con la cadena del paso 1.
+4. Listo. El servidor **aplica las migraciones al arrancar**: en el primer
+   despliegue se crea el esquema sin correr nada aparte.
+
+Qué debería decir el log del primer arranque:
+
+```
+[geo] filtro activo para BO (98 rangos IPv4 y 59 IPv6, …)
+[db] aplicando 001 · esquema inicial…
+[db] Postgres listo (0 grupo(s) cargados)
+[config] TRUST_PROXY=1: la IP se toma de X-Forwarded-For…
+[web] sirviendo el frontend desde …/frontend/dist
+```
+
+Dos cosas del plan gratuito que conviene tener presentes:
+
+- **Render duerme el servicio** tras unos 15 minutos sin visitas; la primera
+  carga después tarda unos segundos. Para un grupo de amigos no molesta.
+- **Supabase pausa el proyecto** tras ~7 días sin actividad y hay que reactivarlo
+  a mano. Como la app lee de memoria y solo toca la base al escribir o al
+  arrancar, puede quedarse quieta varios días. Si la base está pausada, el
+  servidor **no arranca** a propósito (mejor que atender con una base vacía).
+
 ## Pendiente
 
-- Deploy. El backend va en cualquier plan gratuito con `DATABASE_URL` apuntando a un
-  Postgres gestionado gratis (Neon, Supabase); el frontend es estático y entra en
-  cualquier lado. Ya no hace falta disco persistente.
 - Recuperar el PIN olvidado (hoy lo resuelve el organizador sacando y volviendo a invitar).
 - Mejoras de UX/UI.
 - Ofuscar el bundle del frontend. Vale aclarar que **no es una medida de seguridad**:

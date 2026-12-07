@@ -1,0 +1,28 @@
+# Blueprint de Render: con esto, "New > Blueprint" apuntando a este repo crea el
+# servicio ya configurado. Lo único que pide a mano es DATABASE_URL.
+services:
+  - type: web
+    name: amigo-secreto
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: npm run build
+    startCommand: npm start
+    # Render consulta esta ruta desde su propia red (no boliviana): el filtro
+    # geográfico la exime a propósito, si no marcaría el servicio como caído.
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Render pone un balanceador delante: sin esto, todos los usuarios cuentan
+      # como una sola IP para los límites y el filtro geográfico no ve la IP real.
+      - key: TRUST_PROXY
+        value: "1"
+      # Lo genera Render: así la clave de firma de las sesiones no pasa por ningún
+      # chat, ni por el repo, ni por tu portapapeles.
+      - key: JWT_SECRET
+        generateValue: true
+      # Se pega a mano en el panel (session pooler de Supabase, puerto 5432).
+      - key: DATABASE_URL
+        sync: false

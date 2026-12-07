@@ -12,3 +12,6 @@ backend/data/.dev-jwt-secret
 .env
 .env.*
 !.env.example
+
+# Config del MCP de Supabase: es local y el repo es público
+.mcp.json

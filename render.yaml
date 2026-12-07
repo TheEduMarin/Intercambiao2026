@@ -15,14 +15,13 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      # Render mete varias capas de proxy con IP privada. En vez de acertar el
-      # número de saltos, se confía en los rangos privados: Express descarta los
-      # saltos internos y se queda con la primera IP pública de la cadena. No se
-      # puede falsear, porque lo que inyecte el visitante queda a la izquierda de
-      # su propia IP. Sin esto, todos cuentan como una sola IP y el filtro
-      # geográfico ve una dirección interna (10.x) en vez de la del visitante.
+      # Dos saltos hasta el visitante en Render: el proxy interno (10.x) y el
+      # borde de Cloudflare (público, así que confiar solo en rangos privados se
+      # queda corto). Sin esto, todos los usuarios comparten un mismo cubo de
+      # rate limit. Para comprobarlo: /api/health devuelve la IP que ve el
+      # servidor, y debe coincidir con la pública de quien pregunta.
       - key: TRUST_PROXY
-        value: "loopback, linklocal, uniquelocal"
+        value: "2"
       # Lo genera Render: así la clave de firma de las sesiones no pasa por ningún
       # chat, ni por el repo, ni por tu portapapeles.
       - key: JWT_SECRET

@@ -9,7 +9,7 @@ export default function App() {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
   const [legalOpen, setLegalOpen] = useState(false);
-  const [bloqueo, setBloqueo] = useState(null); // mensaje si el API rechaza la región
+  const [bloqueo, setBloqueo] = useState(null); // { mensaje, ip } si el API rechaza la región
   // Cuando se quiere entrar a otro grupo sin cerrar el actual.
   const [agregando, setAgregando] = useState(false);
 
@@ -23,7 +23,7 @@ export default function App() {
       .me()
       .then((data) => aplicar(data.authenticated ? data : null))
       .catch((err) => {
-        if (err.code === 'fuera_de_region') setBloqueo(err.message);
+        if (err.code === 'fuera_de_region') setBloqueo({ mensaje: err.message, ip: err.ip });
         setSession(null);
       })
       .finally(() => setLoading(false));
@@ -62,7 +62,8 @@ export default function App() {
         <section className="card card--auth card--waiting">
           <span className="hero__emoji" aria-hidden="true">🌎</span>
           <h1>No disponible desde aquí</h1>
-          <p className="muted">{bloqueo}</p>
+          <p className="muted">{bloqueo.mensaje}</p>
+          {bloqueo.ip ? <p className="muted small">Tu IP: <code>{bloqueo.ip}</code></p> : null}
         </section>
       </main>
     );

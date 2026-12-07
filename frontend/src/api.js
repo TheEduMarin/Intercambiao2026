@@ -17,6 +17,7 @@ async function request(path, { method = 'GET', body } = {}) {
     const err = new Error(data?.error ?? `Error ${res.status}`);
     err.status = res.status;
     err.code = data?.code; // p. ej. 'fuera_de_region'
+    err.ip = data?.ip;
     throw err;
   }
   return data;

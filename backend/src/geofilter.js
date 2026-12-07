@@ -56,6 +56,10 @@ export function createGeoFilter() {
       error: `Esta app solo está disponible desde ${rangosPais.paises.join('/')}. ` +
         'Si estás de viaje o usando una VPN, pedile al organizador que habilite tu IP.',
       code: 'fuera_de_region',
+      // Se devuelve la IP que vio el servidor: es la de quien pregunta, así que no
+      // revela nada ajeno, y sirve para dos cosas: que pueda pedir que la habiliten,
+      // y detectar al desplegar si TRUST_PROXY quedó mal (aparecería una IP interna).
+      ip: req.ip,
     });
   };
 }
